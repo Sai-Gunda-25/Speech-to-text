@@ -41,6 +41,8 @@ export function useWebSocket({
   const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [status, setStatus] = useState<WSStatus>("disconnected");
 
+  const connectRef = useRef<() => void>(() => {});
+
   const connect = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
 
@@ -59,7 +61,7 @@ export function useWebSocket({
       // Auto-reconnect
       if (reconnectCount.current < maxReconnectAttempts) {
         reconnectCount.current++;
-        reconnectTimer.current = setTimeout(connect, reconnectDelay);
+        reconnectTimer.current = setTimeout(() => connectRef.current(), reconnectDelay);
       }
     };
 
@@ -76,6 +78,10 @@ export function useWebSocket({
       }
     };
   }, [url, onMessage, reconnectDelay, maxReconnectAttempts]);
+
+  useEffect(() => {
+    connectRef.current = connect;
+  }, [connect]);
 
   const disconnect = useCallback(() => {
     if (reconnectTimer.current) clearTimeout(reconnectTimer.current);

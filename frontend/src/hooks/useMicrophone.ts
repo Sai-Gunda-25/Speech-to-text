@@ -18,23 +18,7 @@ interface UseMicrophoneOptions {
   sampleRate?: number;
 }
 
-export function useMicrophone({
-  onAudioChunk,
-  sampleRate = 16000,
-}: UseMicrophoneOptions) {
-  const [status, setStatus] = useState<MicStatus>("idle");
-  const [volumeLevel, setVolumeLevel] = useState(0);
-
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const workletNodeRef = useRef<AudioWorkletNode | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const animFrameRef = useRef<number | null>(null);
-
-  // -----------------------------------------------------------------------
-  // Worklet processor inline (injected as a Blob URL)
-  // -----------------------------------------------------------------------
-  const WORKLET_CODE = `
+const WORKLET_CODE = `
 class PCM16Processor extends AudioWorkletProcessor {
   constructor() {
     super();
@@ -66,6 +50,19 @@ class PCM16Processor extends AudioWorkletProcessor {
 }
 registerProcessor('pcm16-processor', PCM16Processor);
 `;
+
+export function useMicrophone({
+  onAudioChunk,
+  sampleRate = 16000,
+}: UseMicrophoneOptions) {
+  const [status, setStatus] = useState<MicStatus>("idle");
+  const [volumeLevel, setVolumeLevel] = useState(0);
+
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const workletNodeRef = useRef<AudioWorkletNode | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animFrameRef = useRef<number | null>(null);
 
   const start = useCallback(async () => {
     try {

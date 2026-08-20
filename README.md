@@ -108,6 +108,16 @@ npm run dev
 
 Open: [http://localhost:3000](http://localhost:3000)
 
+### Bulk Claim List (Angular 18)
+
+The bulk claim screen lives in `claims-ui/src/app/bulk-claim-list/` as Angular component files (`.ts` / `.html` / `.scss`), matching `ClaimListComponent`. Copy those three files into your claims Angular app and call your existing `GetBulkClaimDetails/{userId}` API. Filter, sort, paging, and export stay in the frontend.
+
+```bash
+cd claims-ui
+npm install
+npm start
+```
+
 ---
 
 ## Usage
@@ -204,6 +214,9 @@ offline-stt/
 │   ├── audio_processor.py  # Per-session audio pipeline
 │   ├── transcript_manager.py    # Stable/partial token split
 │   └── requirements.txt
+│
+├── claims-ui/                  # Angular 18 bulk claim list
+│   └── src/app/bulk-claim-list/
 │
 └── frontend/
     ├── src/

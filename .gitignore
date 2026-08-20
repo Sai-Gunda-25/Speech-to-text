@@ -14,10 +14,10 @@ venv/
 env/
 .env/
 ENV/
-bin/
-lib/
-share/
-Include/
+/bin/
+/lib/
+/share/
+/Include/
 pyvenv.cfg
 
 # Machine Learning Models
@@ -46,6 +46,11 @@ build/
 .next/
 out/
 build/
+
+# .NET
+**/bin/
+**/obj/
+*.user
 
 # IDEs & Editors
 .vscode/
