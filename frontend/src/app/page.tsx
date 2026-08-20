@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useWebSocket, TranscriptMessage } from "@/hooks/useWebSocket";
 import { useMicrophone } from "@/hooks/useMicrophone";
 import TranscriptDisplay from "@/components/TranscriptDisplay";
@@ -50,12 +50,12 @@ export default function Home() {
     }
   }, []);
 
-  const { status: wsStatus, connect, disconnect, sendBinary, sendCommand } = useWebSocket({
+  const { status: wsStatus, connect, sendBinary, sendCommand } = useWebSocket({
     url: WS_URL,
     onMessage: handleMessage,
   });
 
-  const { status: micStatus, volumeLevel, start: startMic, stop: stopMic } = useMicrophone({
+  const { volumeLevel, start: startMic, stop: stopMic } = useMicrophone({
     onAudioChunk: sendBinary,
   });
 
@@ -84,14 +84,10 @@ export default function Home() {
   }, [isListening, wsStatus, connect, startMic, stopMic]);
 
   // Connect on mount
-  const hasConnected = useRef(false);
-  if (!hasConnected.current) {
-    hasConnected.current = true;
-    // Delay to avoid SSR issues
-    if (typeof window !== "undefined") {
-      setTimeout(connect, 300);
-    }
-  }
+  useEffect(() => {
+    const timer = window.setTimeout(connect, 300);
+    return () => window.clearTimeout(timer);
+  }, [connect]);
 
   // Clear transcript
   const handleClear = useCallback(() => {
@@ -131,12 +127,7 @@ export default function Home() {
           <span className="brand-name">VoiceScript</span>
           <span className="brand-tag">Offline AI</span>
         </div>
-        <div className="top-bar-actions">
-          <a className="claims-nav-link" href="/bulk-claims">
-            Bulk Claims
-          </a>
-          <StatusBadge wsStatus={wsStatus} modelName={modelName} />
-        </div>
+        <StatusBadge wsStatus={wsStatus} modelName={modelName} />
       </header>
 
       {/* ── Hero section ── */}

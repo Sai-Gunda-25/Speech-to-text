@@ -1,0 +1,397 @@
+<div class="container clamListContainer">
+  <div class="claimsecomddiv">
+    <div class="claimIntimation">
+      <i class="ClaimListTag fas fa-chevron-left" (click)="navigateToMyClaims()"></i>
+      <span> Bulk Claim List </span>
+      <p class="claim-list">
+        <a [routerLink]="['/home/MyDashboard']" class="db-text">Home</a> / Bulk Claim List
+      </p>
+    </div>
+  </div>
+
+  <div class="card card-shadow mt-1">
+    <div class="upper-body">
+      <div *ngIf="!noPagination" class="page-count">
+        Showing
+        <span class="badge">{{ (currentPage - 1) * pageSize + 1 }}</span>
+        –
+        <span class="badge">{{ currentPage * pageSize > totalCount ? totalCount : currentPage * pageSize }}</span>
+        from
+        <span class="badge highlight">{{ totalCount }}</span>
+        Claims
+      </div>
+
+      <div class="top-actions">
+        <div class="search-wrap">
+          <button class="search-icon-btn" (click)="searchClaim()" type="button">
+            <i class="fas fa-search"></i>
+          </button>
+          <input
+            [(ngModel)]="searchTerm"
+            name="searchTerm"
+            type="search"
+            class="form-control"
+            placeholder="Search using Claim Id"
+            (keydown.enter)="searchClaim()">
+          <button
+            *ngIf="searchTerm"
+            class="clear-btn"
+            (click)="clearSearch()"
+            type="button"
+            aria-label="Clear search">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="filter-wrap">
+          <div class="date-wrap mr-10">
+            <input
+              class="date-input"
+              [(ngModel)]="selectedDate"
+              (change)="searchByDate()"
+              type="date"
+              name="selectDate"
+              [max]="today"
+              aria-label="Filter by date">
+          </div>
+
+          <div class="btn-group">
+            <button
+              class="act-btn"
+              [ngClass]="{ 'active-filter': isFilterApplied }"
+              type="button"
+              (click)="filterModalOpen = true"
+              title="Filter"
+              aria-label="Filter claims">
+              <img width="18" src="assets/icons/filter.svg" alt="Filter">
+            </button>
+
+            <button
+              *ngIf="hasPermission('9', 'download')"
+              class="act-btn"
+              (click)="onExport()"
+              title="Export"
+              aria-label="Export claims">
+              <img width="18" src="assets/icons/arrow-bar-up.svg" alt="Export" class="downward-arrow">
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lowerBody"></div>
+
+    <div class="container">
+      <div class="table-wrapper">
+        <table class="table card-table">
+          <thead class="table-secondary">
+            <tr>
+              <th class="cursorPointer" (click)="sort('claim_id')">CLAIM ID
+                <i *ngIf="sortColumn==='claim_id'"
+                  [class]="sortDirection==='asc' ? 'fas fa-arrow-up ms-1' : 'fas fa-arrow-down ms-1'"></i>
+              </th>
+              <th class="cursorPointer" (click)="sort('policy_number')">POLICY NUMBER
+                <i *ngIf="sortColumn==='policy_number'"
+                  [class]="sortDirection==='asc' ? 'fas fa-arrow-up ms-1' : 'fas fa-arrow-down ms-1'"></i>
+              </th>
+              <th class="cursorPointer" (click)="sort('loss_date')">LOSS DATE
+                <i *ngIf="sortColumn==='loss_date'"
+                  [class]="sortDirection==='asc' ? 'fas fa-arrow-up ms-1' : 'fas fa-arrow-down ms-1'"></i>
+              </th>
+              <th class="cursorPointer" (click)="sort('intimation_date')">INTIMATION DATE
+                <i *ngIf="sortColumn==='intimation_date'"
+                  [class]="sortDirection==='asc' ? 'fas fa-arrow-up ms-1' : 'fas fa-arrow-down ms-1'"></i>
+              </th>
+              <th class="cursorPointer" (click)="sort('claim_amount')">CLAIM AMOUNT
+                <i *ngIf="sortColumn==='claim_amount'"
+                  [class]="sortDirection==='asc' ? 'fas fa-arrow-up ms-1' : 'fas fa-arrow-down ms-1'"></i>
+              </th>
+              <th class="cursorPointer" (click)="sort('cover_name')">PRODUCT
+                <i *ngIf="sortColumn==='cover_name'"
+                  [class]="sortDirection==='asc' ? 'fas fa-arrow-up ms-1' : 'fas fa-arrow-down ms-1'"></i>
+              </th>
+              <th class="cursorPointer" (click)="sort('claim_status')">STATUS
+                <i *ngIf="sortColumn==='claim_status'"
+                  [class]="sortDirection==='asc' ? 'fas fa-arrow-up ms-1' : 'fas fa-arrow-down ms-1'"></i>
+              </th>
+              <th *ngIf="hasPermission('10', 'view')">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="noclaimFound">
+              <td colspan="8" class="text-center no-policies">No claim found</td>
+            </tr>
+            <tr *ngFor="let record of UserSearchData; index as index">
+              <td class="policy-number align-center">
+                <div class="card-table__mobile-title">CLAIM ID</div>
+                <div>{{record.claim_id}}</div>
+              </td>
+              <td>
+                <div class="card-table__mobile-title">POLICY NUMBER</div>
+                <div class="pol_num_txt">{{ record.policy_number }}</div>
+              </td>
+              <td>
+                <div class="card-table__mobile-title">LOSS DATE</div>
+                <div>{{record.loss_date | date:'dd MMM yyyy'}}</div>
+              </td>
+              <td>
+                <div class="card-table__mobile-title">INTIMATION DATE</div>
+                <div>{{record.intimation_date | date:'dd MMM yyyy'}}</div>
+              </td>
+              <td>
+                <div class="card-table__mobile-title">CLAIM AMOUNT</div>
+                <div>{{record.claim_amount}}</div>
+              </td>
+              <td>
+                <div class="card-table__mobile-title">PRODUCT</div>
+                <div class="product_name">{{record.cover_name}}</div>
+              </td>
+              <td class="policy-number align-center">
+                <div class="card-table__mobile-title">STATUS</div>
+                <div class="progressStatus cursorPointer" (click)="openClaimDetails(record); $event.stopPropagation()">
+                  <small>{{record.claim_status}}</small>
+                </div>
+              </td>
+              <td *ngIf="hasPermission('10', 'view')">
+                <div class="card-table__mobile-title">ACTION</div>
+                <div class="action-wrapper-eye">
+                  <div class="dropdown-icon-set exportclass">
+                    <i class="fas fa-eye eye-icon" (click)="openClaimDetails(record)"></i>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <nav *ngIf="!noPagination" class="navPagination">
+          <ul [class]="small ? 'pagination pagination-sm' : 'pagination'">
+            <li [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="firstPage()">««</button>
+            </li>
+            <li [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="previousPage()">Previous «</button>
+            </li>
+            <li class="page-item" *ngIf="currentPage > 1">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                {{ currentPage - 1 }}
+              </button>
+            </li>
+            <li class="page-item active">
+              <button class="page-link">{{ currentPage }}</button>
+            </li>
+            <li class="page-item" *ngIf="currentPage < totalPages">
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                {{ currentPage + 1 }}
+              </button>
+            </li>
+            <li [class.disabled]="currentPage === totalPages">
+              <button class="page-link" (click)="nextPage()">» Next</button>
+            </li>
+            <li [class.disabled]="currentPage === totalPages">
+              <button class="page-link" (click)="lastPage()">»»</button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="modal fade show d-block" id="filterUserModal" *ngIf="filterModalOpen" tabindex="-1">
+  <div class="modal-dialog modal-md">
+    <div class="modal-content brad-0">
+      <div class="modal-header">
+        <div class="col-lg-12 filterRows pt-10">
+          <div class="col-lg-7">
+            <h6 class="FilterHeading">Filter</h6>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body col-md-12 col-lg-12 col-xs-12 filterModalBody">
+        <label class="labelClaimStatus">Claim Status</label>
+        <div class="col-md-12 col-lg-12 col-xs-12 filter-container">
+          <div class="filter" (click)="toggleFilter('Claim Notified')"
+            [ngClass]="{'active-filter': isActive('Claim Notified'), 'inactive-filter': !isActive('Claim Notified')}">
+            Claim Notified</div>
+          <div class="filter" (click)="toggleFilter('Claim Registered')"
+            [ngClass]="{'active-filter': isActive('Claim Registered'), 'inactive-filter': !isActive('Claim Registered')}">
+            Claim Registered</div>
+          <div class="filter" (click)="toggleFilter('Surveyor Assigned')"
+            [ngClass]="{'active-filter': isActive('Surveyor Assigned'), 'inactive-filter': !isActive('Surveyor Assigned')}">
+            Surveyor Assigned</div>
+          <div class="filter" (click)="toggleFilter('Claim Under Process')"
+            [ngClass]="{'active-filter': isActive('Claim Under Process'), 'inactive-filter': !isActive('Claim Under Process')}">
+            Claim Under Process</div>
+        </div>
+        <div class="col-md-12 col-lg-12 col-xs-12 filter-container">
+          <div class="filter" (click)="toggleFilter('Claim Approved')"
+            [ngClass]="{'active-filter': isActive('Claim Approved'), 'inactive-filter': !isActive('Claim Approved')}">
+            Claim Approved</div>
+          <div class="filter" (click)="toggleFilter('Claim Rejected')"
+            [ngClass]="{'active-filter': isActive('Claim Rejected'), 'inactive-filter': !isActive('Claim Rejected')}">
+            Claim Rejected</div>
+          <div class="filter" (click)="toggleFilter('Claim Closed')"
+            [ngClass]="{'active-filter': isActive('Claim Closed'), 'inactive-filter': !isActive('Claim Closed')}">
+            Claim Closed</div>
+          <div class="filter" (click)="toggleFilter('Claim Cancelled')"
+            [ngClass]="{'active-filter': isActive('Claim Cancelled'), 'inactive-filter': !isActive('Claim Cancelled')}">
+            Claim Cancelled</div>
+        </div>
+
+        <div class="col-md-12 col-lg-9 col-xs-12 filterRowModal">
+          <div class="col-lg-6 row text-field-popup">
+            <div class="col-lg-12">
+              <label class="labelSourceType">Intimation Date From</label>
+            </div>
+            <div class="col-lg-12">
+              <div class="col-lg-7 dateBoxClaimList width100">
+                <input [(ngModel)]="policyIssueDateFrom" id="policyIssueDateFrom" class="form-control" type="date"
+                  name="policyIssueDateFrom" [max]="today" (ngModelChange)="onFromDateChange()"
+                  (ngModelChange)="validateFromDate()">
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6 row text-field-popup">
+            <div class="col-lg-12">
+              <label class="labelSourceType">Intimation Date To</label>
+            </div>
+            <div class="col-lg-12">
+              <div class="col-lg-7 dateBoxClaimList width100">
+                <input [(ngModel)]="policyIssueDateTo" id="policyIssueDateTo" class="form-control" type="date"
+                  name="policyIssueDateTo" [min]="policyIssueDateFrom" [max]="getToDateMax()"
+                  (ngModelChange)="validateToDate()">
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6 row text-field-popup">
+            <div class="col-lg-12">
+              <label class="labelSourceType">Loss Date From</label>
+            </div>
+            <div class="col-lg-12">
+              <div class="col-lg-7 dateBoxClaimList width100">
+                <input [(ngModel)]="expiryDateFrom" id="expiryDateFrom" class="form-control" type="date"
+                  name="expiryDateFrom" [max]="today" (ngModelChange)="onLossFromDateChange()">
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6 row text-field-popup">
+            <div class="col-lg-12">
+              <label class="labelSourceType">Loss Date To</label>
+            </div>
+            <div class="col-lg-12">
+              <div class="col-lg-7 dateBoxClaimList width100">
+                <input [(ngModel)]="expiryDateTo" id="expiryDateTo" class="form-control" type="date"
+                  name="expiryDateTo" [max]="getToLossDateMax()" [min]="expiryDateFrom">
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6 row text-field-popup">
+            <div class="col-lg-12">
+              <label class="labelSourceType">City</label>
+            </div>
+            <div class="col-lg-12">
+              <input [(ngModel)]="locationCity" type="text" class="form-control filterTextPopup"
+                placeholder="Please Enter City" (input)="locationCity = cleanAlphabets($event)">
+            </div>
+          </div>
+
+          <div class="col-lg-6 row text-field-popup">
+            <div class="col-lg-12">
+              <label class="labelSourceType">State</label>
+            </div>
+            <div class="col-lg-12">
+              <input [(ngModel)]="locationState" type="text" class="form-control filterTextPopup"
+                placeholder="Please Enter State" (input)="locationState = cleanAlphabets($event)">
+            </div>
+          </div>
+
+          <div class="col-lg-6 row text-field-popup">
+            <div class="col-lg-12">
+              <label class="labelSourceType">Claimaint Name</label>
+            </div>
+            <div class="col-lg-12">
+              <input [(ngModel)]="claimaintName" type="text" class="form-control filterTextPopup"
+                placeholder="Please Enter Claimaint Name" (input)="claimaintName = cleanAlphabets($event)">
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="atleastOneField" class="filterMessages">
+          <small class="alterMsgforExcel">Atleast One field required</small>
+        </div>
+        <div *ngIf="fieldLimit" class="filterMessages">
+          <small class="alterMsgforExcel">Input atleast 3 characters</small>
+        </div>
+        <div *ngIf="intimationDatetoerror" class="filterMessages">
+          <small class="alterMsgforExcel">Please Select Intimation Date To</small>
+        </div>
+        <div *ngIf="intimationDatefromerror" class="filterMessages">
+          <small class="alterMsgforExcel">Please Select Intimation Date From</small>
+        </div>
+        <div *ngIf="lossDatetoerror" class="filterMessages">
+          <small class="alterMsgforExcel">Please Select Loss Date To</small>
+        </div>
+        <div *ngIf="lossDatefromerror" class="filterMessages">
+          <small class="alterMsgforExcel">Please Select Loss Date From</small>
+        </div>
+      </div>
+
+      <div class="col-lg-12 mt-2 modal-footer filterModalFooter">
+        <div class="col-lg-12 filterButtons">
+          <div class="col-lg-6">
+            <button (click)="clearFilter()" class="cancel-button">Clear</button>
+          </div>
+          <div class="col-lg-5 filterButtons">
+            <div>
+              <button (click)="resetFilter()" class="cancel-button">Cancel</button>
+            </div>
+            <div>
+              <button class="submit-button" (click)="onApplyFilter()">Apply Filter</button>
+            </div>
+            <button #closeModalBtn type="button" class="displaynone" (click)="filterModalOpen = false"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="filterModalOpen"></div>
+
+<!-- Details -->
+<div class="modal fade show d-block" *ngIf="selectedClaim" tabindex="-1">
+  <div class="modal-dialog modal-md">
+    <div class="modal-content brad-0">
+      <div class="modal-header details-header">
+        <h6 class="FilterHeading">Claim Details</h6>
+        <button type="button" class="btn-close" (click)="closeDetails()" aria-label="Close"></button>
+      </div>
+      <div class="details-grid">
+        <div class="details-item"><span class="details-label">Claim ID</span><span class="details-value">{{selectedClaim.claim_id}}</span></div>
+        <div class="details-item"><span class="details-label">Policy Number</span><span class="details-value">{{selectedClaim.policy_number}}</span></div>
+        <div class="details-item"><span class="details-label">Status</span><span class="details-value">{{selectedClaim.claim_status}}</span></div>
+        <div class="details-item"><span class="details-label">Processing Status</span><span class="details-value">{{selectedClaim.processing_status}}</span></div>
+        <div class="details-item"><span class="details-label">Claimant Name</span><span class="details-value">{{selectedClaim.caller_name}}</span></div>
+        <div class="details-item"><span class="details-label">Consignee Name</span><span class="details-value">{{selectedClaim.consignee_name}}</span></div>
+        <div class="details-item"><span class="details-label">Intimation Date</span><span class="details-value">{{selectedClaim.intimation_date | date:'dd MMM yyyy'}}</span></div>
+        <div class="details-item"><span class="details-label">Loss Date</span><span class="details-value">{{selectedClaim.loss_date | date:'dd MMM yyyy'}}</span></div>
+        <div class="details-item"><span class="details-label">Claim Amount</span><span class="details-value">{{selectedClaim.claim_amount}}</span></div>
+        <div class="details-item"><span class="details-label">Nature of Loss</span><span class="details-value">{{selectedClaim.nature_of_loss}}</span></div>
+        <div class="details-item"><span class="details-label">City</span><span class="details-value">{{selectedClaim.loss_city}}</span></div>
+        <div class="details-item"><span class="details-label">State</span><span class="details-value">{{selectedClaim.loss_state}}</span></div>
+        <div class="details-item"><span class="details-label">Pincode</span><span class="details-value">{{selectedClaim.loss_pincode}}</span></div>
+        <div class="details-item"><span class="details-label">Location</span><span class="details-value">{{selectedClaim.loss_location}}</span></div>
+        <div class="details-item"><span class="details-label">Product</span><span class="details-value">{{selectedClaim.cover_name}}</span></div>
+        <div class="details-item"><span class="details-label">File Name</span><span class="details-value">{{selectedClaim.file_name}}</span></div>
+        <div class="details-item"><span class="details-label">Excel Row</span><span class="details-value">{{selectedClaim.excel_row_number}}</span></div>
+        <div class="details-item"><span class="details-label">Remarks</span><span class="details-value">{{selectedClaim.remarks}}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="selectedClaim"></div>

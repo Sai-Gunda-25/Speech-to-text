@@ -108,19 +108,15 @@ npm run dev
 
 Open: [http://localhost:3000](http://localhost:3000)
 
-### Step 5 — Bulk Claim List API (optional)
+### Bulk Claim List (Angular 18)
 
-The claim list screen at [http://localhost:3000/bulk-claims](http://localhost:3000/bulk-claims) loads rows from ASP.NET Core. Filtering, pagination, sorting, and Excel export run in the browser.
+The bulk claim screen lives in `claims-ui/src/app/bulk-claim-list/` as Angular component files (`.ts` / `.html` / `.scss`), matching `ClaimListComponent`. Copy those three files into your claims Angular app and call your existing `GetBulkClaimDetails/{userId}` API. Filter, sort, paging, and export stay in the frontend.
 
 ```bash
-cd claims-api
-dotnet restore
-dotnet run
+cd claims-ui
+npm install
+npm start
 ```
-
-API: [http://localhost:5288/api/ClaimManagement/GetBulkClaimDetails/1](http://localhost:5288/api/ClaimManagement/GetBulkClaimDetails/1)
-
-With no Postgres connection string, the API returns seed data for `userId=1`. To use `public.bulk_claim_details`, set `ConnectionStrings:Postgres`.
 
 ---
 
@@ -219,21 +215,16 @@ offline-stt/
 │   ├── transcript_manager.py    # Stable/partial token split
 │   └── requirements.txt
 │
-├── claims-api/                 # ASP.NET Core bulk-claim API
-│   ├── Controllers/
-│   ├── Models/
-│   ├── Services/
-│   └── README.md
+├── claims-ui/                  # Angular 18 bulk claim list
+│   └── src/app/bulk-claim-list/
 │
 └── frontend/
     ├── src/
     │   ├── app/
     │   │   ├── page.tsx        # Main page
-    │   │   ├── bulk-claims/    # Bulk claim list screen
     │   │   ├── layout.tsx      # Root layout + SEO
     │   │   └── globals.css     # Full design system
     │   ├── components/
-    │   │   ├── bulk-claims/
     │   │   ├── TranscriptDisplay.tsx
     │   │   ├── AudioVisualizer.tsx
     │   │   ├── MicButton.tsx
