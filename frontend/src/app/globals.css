@@ -112,6 +112,27 @@ body {
   padding: 1.25rem 0 0.75rem;
 }
 
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.claims-nav-link {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--clr-text-2);
+  text-decoration: none;
+  border: 1px solid var(--clr-border-2);
+  border-radius: var(--r-full);
+  padding: 6px 12px;
+}
+
+.claims-nav-link:hover {
+  color: var(--clr-text-1);
+  border-color: var(--clr-cyan);
+}
+
 .brand {
   display: flex;
   align-items: center;

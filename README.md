@@ -108,6 +108,20 @@ npm run dev
 
 Open: [http://localhost:3000](http://localhost:3000)
 
+### Step 5 — Bulk Claim List API (optional)
+
+The claim list screen at [http://localhost:3000/bulk-claims](http://localhost:3000/bulk-claims) loads rows from ASP.NET Core. Filtering, pagination, sorting, and Excel export run in the browser.
+
+```bash
+cd claims-api
+dotnet restore
+dotnet run
+```
+
+API: [http://localhost:5288/api/ClaimManagement/GetBulkClaimDetails/1](http://localhost:5288/api/ClaimManagement/GetBulkClaimDetails/1)
+
+With no Postgres connection string, the API returns seed data for `userId=1`. To use `public.bulk_claim_details`, set `ConnectionStrings:Postgres`.
+
 ---
 
 ## Usage
@@ -205,13 +219,21 @@ offline-stt/
 │   ├── transcript_manager.py    # Stable/partial token split
 │   └── requirements.txt
 │
+├── claims-api/                 # ASP.NET Core bulk-claim API
+│   ├── Controllers/
+│   ├── Models/
+│   ├── Services/
+│   └── README.md
+│
 └── frontend/
     ├── src/
     │   ├── app/
     │   │   ├── page.tsx        # Main page
+    │   │   ├── bulk-claims/    # Bulk claim list screen
     │   │   ├── layout.tsx      # Root layout + SEO
     │   │   └── globals.css     # Full design system
     │   ├── components/
+    │   │   ├── bulk-claims/
     │   │   ├── TranscriptDisplay.tsx
     │   │   ├── AudioVisualizer.tsx
     │   │   ├── MicButton.tsx

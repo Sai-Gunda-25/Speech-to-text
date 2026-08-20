@@ -131,7 +131,12 @@ export default function Home() {
           <span className="brand-name">VoiceScript</span>
           <span className="brand-tag">Offline AI</span>
         </div>
-        <StatusBadge wsStatus={wsStatus} modelName={modelName} />
+        <div className="top-bar-actions">
+          <a className="claims-nav-link" href="/bulk-claims">
+            Bulk Claims
+          </a>
+          <StatusBadge wsStatus={wsStatus} modelName={modelName} />
+        </div>
       </header>
 
       {/* ── Hero section ── */}
